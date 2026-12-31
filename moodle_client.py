@@ -54,7 +54,7 @@ class MoodleClient:
         self.token = data["token"]
         site_info = self._api("core_webservice_get_site_info")
         self.user_id = site_info["userid"]
-        logger.info("Authenticated as user_id=%s (%s)", self.user_id, site_info.get("fullname", ""))
+        logger.info("Authenticated as user_id=%s", self.user_id)
 
     def get_courses(self):
         courses = self._api("core_enrol_get_users_courses", userid=self.user_id)

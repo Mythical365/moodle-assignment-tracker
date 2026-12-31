@@ -54,6 +54,7 @@ def is_future(ts):
 
 
 def run_check():
+    """Run one check. Returns False if Moodle could not be read."""
     logger.info("Starting Moodle check...")
     reset_cache()  # reload seen-items once per run (matters in loop mode)
 
@@ -68,7 +69,7 @@ def run_check():
 
     except Exception as e:
         logger.error("Failed to fetch from Moodle: %s", e)
-        return
+        return False
 
     # Items are only *detected* here. They are written to the database after
     # the Discord notification succeeds, so a failed notification is retried on
@@ -205,6 +206,7 @@ def run_check():
 
     # Reminders
     _run_reminders()
+    return True
 
 
 def _run_reminders():
@@ -261,9 +263,12 @@ def main():
     # Run once and exit
     if "--once" in sys.argv:
         try:
-            run_check()
+            ok = run_check()
         finally:
             close_db()
+        # Non-zero exit marks the GitHub Actions run as failed.
+        if not ok:
+            sys.exit(1)
         return
 
     # Normal continuous mode
